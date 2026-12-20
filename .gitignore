@@ -1,0 +1,13 @@
+target/
+project/target/
+project/project/
+.bsp/
+.bloop/
+**/.bloop/
+.metals/
+project/metals.sbt
+.idea/
+.vscode/
+*.log
+logs/
+*.class

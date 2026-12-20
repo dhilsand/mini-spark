@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java + sbt
+        uses: coursier/setup-action@v1
+        with:
+          jvm: temurin:17
+          apps: sbt
+
+      - name: Cache Scala/sbt dependencies
+        uses: coursier/cache-action@v6
+
+      - name: Compile
+        run: sbt compile
+
+      - name: Test (RDD unit tests)
+        run: sbt test
+
+      - name: Assemble fat jar (what run.sh uses)
+        run: sbt assembly
+
+      - name: End-to-end smoke test (wordcount)
+        run: SKIP_BUILD=1 ./run.sh wordcount
+
+      - name: End-to-end smoke test (bigshuffle, self-verifying)
+        run: SKIP_BUILD=1 ./run.sh bigshuffle --n 10000 --slices 4
